@@ -26,6 +26,29 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><style>
+#splash{position:fixed;inset:0;z-index:100;background:radial-gradient(120% 70% at 50% 40%,#1E63E0 0%,#0B2E6F 60%,#06173A 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;transition:opacity .4s ease,visibility .4s}
+#splash.out{opacity:0;visibility:hidden}
+#splash .sp-pin{position:relative;width:132px;height:132px;animation:spDrop .7s cubic-bezier(.34,1.56,.64,1) both}
+#splash .sp-ring{position:absolute;left:50%;top:78%;width:40px;height:14px;margin:-7px 0 0 -20px;border:3px solid #38B6FF;border-radius:50%;opacity:0;animation:spRing 1.2s ease-out .55s infinite}
+#splash .sp-lines path{stroke-dasharray:12;stroke-dashoffset:12;animation:spLine .35s ease-out forwards}
+#splash .sp-lines path:nth-child(1){animation-delay:.5s}#splash .sp-lines path:nth-child(2){animation-delay:.58s}#splash .sp-lines path:nth-child(3){animation-delay:.66s}
+#splash .sp-name{font:800 44px Sora,Montserrat,system-ui,sans-serif;letter-spacing:-.02em;margin-top:18px;animation:spUp .5s ease-out .65s both}
+#splash .sp-name span{color:#38B6FF}
+#splash .sp-tag{font:500 16px "DM Sans",system-ui,sans-serif;opacity:.85;margin-top:8px;animation:spUp .5s ease-out .85s both}
+#splash .sp-dots{position:absolute;bottom:calc(56px + env(safe-area-inset-bottom));display:flex;gap:8px;animation:spUp .4s ease-out 1s both}
+#splash .sp-dots i{width:8px;height:8px;border-radius:50%;background:#38B6FF;animation:spDot 1s ease-in-out infinite}
+#splash .sp-dots i:nth-child(2){animation-delay:.15s}#splash .sp-dots i:nth-child(3){animation-delay:.3s}
+@keyframes spDrop{from{transform:translateY(-120px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes spRing{0%{transform:scale(.4);opacity:.9}100%{transform:scale(3.2);opacity:0}}
+@keyframes spLine{to{stroke-dashoffset:0}}
+@keyframes spUp{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+@keyframes spDot{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-6px);opacity:1}}
+@media (prefers-reduced-motion:reduce){#splash *{animation:none!important}#splash .sp-lines path{stroke-dashoffset:0}}
+</style>
+<div class="sp-pin"><span class="sp-ring"></span><svg viewBox="0 0 48 48" width="132" height="132"><g class="sp-lines" stroke="#38B6FF" stroke-width="3" stroke-linecap="round" fill="none"><path d="M5 15h8"/><path d="M3 21h9"/><path d="M6 27h7"/></g><path d="M28 4c-8.8 0-15 6.8-15 15.2C13 30.5 28 44 28 44s15-13.5 15-24.8C43 10.8 36.8 4 28 4z" fill="#fff"/><circle cx="28" cy="19" r="8" fill="#1456D9"/><path d="M29.5 12.5 24.5 20h4l-1.5 6 5-7.5h-4z" fill="#38B6FF"/></svg></div>
+<div class="sp-name">Chama <span>Aí</span></div><div class="sp-tag">Encontre. Contrate. Resolva.</div>
+<div class="sp-dots"><i></i><i></i><i></i></div></div>
 <style>
 .shell{max-width:720px;margin:0 auto;min-height:100vh;padding-bottom:96px}
 .top{position:sticky;top:0;z-index:20;background:var(--r2);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 16px}
@@ -216,7 +239,7 @@ const LEGAL={termos:['Termos de Uso',TERMOS],privacidade:['Política de Privacid
 const legalLinks=()=>`<p class="note" style="text-align:center;margin-top:22px"><button class="link" data-act="legal" data-k="termos">Termos de Uso</button> · <button class="link" data-act="legal" data-k="privacidade">Política de Privacidade</button></p>`;
 const lk=(k,t)=>`<button type="button" class="link inl" data-act="legal" data-k="${k}">${t}</button>`;
 const view=$('#view');
-if(!window.supabase){view.innerHTML='<div class="empty"><p><b>Não foi possível carregar o app.</b><br>Verifique sua internet e recarregue a página.</p></div>';return}
+if(!window.supabase){view.innerHTML='<div class="empty"><p><b>Não foi possível carregar o app.</b><br>Verifique sua internet e recarregue a página.</p></div>';document.getElementById('splash')?.remove();return}
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const D={user:null,me:null,cats:[],pros:[],mine:null,favs:new Set(),ads:[],adm:null};
 const q=async p=>{const{data,error}=await p;if(error)throw error;return data};
@@ -445,8 +468,9 @@ document.addEventListener('change',e=>{const t=e.target;if(t.id==='fc'){V.p.cat=
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)close()});
 
 sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')setTimeout(()=>ACT.newpass(),0);else if(ev==='SIGNED_OUT'||ev==='SIGNED_IN'&&!D.user)setTimeout(async()=>{try{await loadUser();render()}catch(e){}},0)});
-try{await refresh()}catch(e){console.error(e);view.innerHTML=empty('Não foi possível conectar',esc(errMsg(e)))+'<button class="btn b-p full" data-act="retry">Tentar de novo</button>';return}
-render();
+const T0=performance.now(),hideSplash=()=>{const sp=document.getElementById('splash');if(!sp)return;setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),450)},Math.max(0,1700-(performance.now()-T0)))};
+try{await refresh()}catch(e){console.error(e);view.innerHTML=empty('Não foi possível conectar',esc(errMsg(e)))+'<button class="btn b-p full" data-act="retry">Tentar de novo</button>';hideSplash();return}
+render();hideSplash();
 if(LEGAL[location.hash.slice(1)])ACT.legal({dataset:{k:location.hash.slice(1)}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
